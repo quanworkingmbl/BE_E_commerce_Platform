@@ -1,0 +1,29 @@
+package com.ecommerce.common.exception;
+
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+
+@Getter
+public enum ErrorCode {
+
+    VALIDATION_ERROR("VALIDATION_ERROR", HttpStatus.BAD_REQUEST, "Validation failed"),
+    UNAUTHORIZED("UNAUTHORIZED", HttpStatus.UNAUTHORIZED, "Unauthorized"),
+    FORBIDDEN("FORBIDDEN", HttpStatus.FORBIDDEN, "Access denied"),
+    NOT_FOUND("NOT_FOUND", HttpStatus.NOT_FOUND, "Resource not found"),
+    CONFLICT("CONFLICT", HttpStatus.CONFLICT, "Resource conflict"),
+    INVALID_CREDENTIALS("INVALID_CREDENTIALS", HttpStatus.UNAUTHORIZED, "Invalid email or password"),
+    TOKEN_EXPIRED("TOKEN_EXPIRED", HttpStatus.UNAUTHORIZED, "Token expired"),
+    TOKEN_INVALID("TOKEN_INVALID", HttpStatus.UNAUTHORIZED, "Invalid token"),
+    RATE_LIMIT_EXCEEDED("RATE_LIMIT_EXCEEDED", HttpStatus.TOO_MANY_REQUESTS, "Too many login attempts"),
+    INTERNAL_ERROR("INTERNAL_ERROR", HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");
+
+    private final String code;
+    private final HttpStatus status;
+    private final String defaultMessage;
+
+    ErrorCode(String code, HttpStatus status, String defaultMessage) {
+        this.code = code;
+        this.status = status;
+        this.defaultMessage = defaultMessage;
+    }
+}
