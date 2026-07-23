@@ -111,6 +111,24 @@ public class InventoryService {
     @Transactional
     public void adjustStock(Long variantId, InventoryLogType type, int quantity, String note) {
         ProductVariant variant = getVariant(variantId);
+        applyStockChange(variant, type, quantity, note, null);
+    }
+
+    @Transactional
+    public void reserveStockLocked(Long variantId, int quantity, String note) {
+        ProductVariant variant = variantRepository.findByIdForUpdate(variantId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Variant not found"));
+        applyStockChange(variant, InventoryLogType.RESERVE, quantity, note, null);
+    }
+
+    @Transactional
+    public void releaseStockLocked(Long variantId, int quantity, String note) {
+        ProductVariant variant = variantRepository.findByIdForUpdate(variantId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Variant not found"));
+        applyStockChange(variant, InventoryLogType.RELEASE, quantity, note, null);
+    }
+
+    private void applyStockChange(ProductVariant variant, InventoryLogType type, int quantity, String note, User actor) {
         int before = variant.getStockQuantity();
         int after = switch (type) {
             case IN, RELEASE -> before + quantity;
@@ -130,8 +148,15 @@ public class InventoryService {
                 .stockBefore(before)
                 .stockAfter(after)
                 .note(note)
+                .createdBy(actor)
                 .build();
         logRepository.save(log);
+    }
+
+    @Transactional
+    public ProductVariant getVariantForUpdate(Long variantId) {
+        return variantRepository.findByIdForUpdate(variantId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Variant not found"));
     }
 
     private ProductVariant getVariant(Long variantId) {

@@ -3,9 +3,12 @@ package com.ecommerce.module.promotion.service;
 import com.ecommerce.common.dto.PageResponse;
 import com.ecommerce.common.exception.BusinessException;
 import com.ecommerce.common.exception.ErrorCode;
+import com.ecommerce.module.auth.entity.User;
+import com.ecommerce.module.auth.repository.UserRepository;
 import com.ecommerce.module.auth.security.UserPrincipal;
 import com.ecommerce.module.promotion.dto.*;
 import com.ecommerce.module.promotion.entity.Coupon;
+import com.ecommerce.module.promotion.entity.CouponUsage;
 import com.ecommerce.module.promotion.enums.DiscountType;
 import com.ecommerce.module.promotion.mapper.PromotionMapper;
 import com.ecommerce.module.promotion.repository.CouponRepository;
@@ -27,6 +30,7 @@ public class PromotionService {
 
     private final CouponRepository couponRepository;
     private final CouponUsageRepository couponUsageRepository;
+    private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
     public PageResponse<CouponResponse> list(Pageable pageable, String search) {
@@ -98,6 +102,17 @@ public class PromotionService {
             throw new BusinessException(ErrorCode.INVALID_COUPON, result.getMessage());
         }
         return result.getDiscountAmount();
+    }
+
+    @Transactional
+    public void recordUsage(String code, Long userId) {
+        Coupon coupon = couponRepository.findByCodeIgnoreCase(code.trim())
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Coupon not found"));
+        coupon.setUsageCount(coupon.getUsageCount() + 1);
+        couponRepository.save(coupon);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "User not found"));
+        couponUsageRepository.save(CouponUsage.builder().coupon(coupon).user(user).build());
     }
 
     private CouponValidateResponse validateCoupon(String code, BigDecimal orderAmount, Long userId) {
