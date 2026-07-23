@@ -42,6 +42,10 @@ public class ProductVariant {
     @Builder.Default
     private int stockQuantity = 0;
 
+    @Column(name = "low_stock_threshold", nullable = false)
+    @Builder.Default
+    private int lowStockThreshold = 10;
+
     @Builder.Default
     private boolean active = true;
 
