@@ -1,5 +1,6 @@
 package com.ecommerce.module.order.service;
 
+import com.ecommerce.config.PaymentProperties;
 import com.ecommerce.common.dto.PageResponse;
 import com.ecommerce.common.exception.BusinessException;
 import com.ecommerce.common.exception.ErrorCode;
@@ -53,6 +54,7 @@ public class OrderService {
     private final ShippingService shippingService;
     private final InventoryService inventoryService;
     private final PromotionService promotionService;
+    private final PaymentProperties paymentProperties;
 
     @Transactional
     public OrderDetailResponse checkout(CheckoutRequest request) {
@@ -173,6 +175,16 @@ public class OrderService {
         Order order = orderRepository.findByIdAndUserId(id, getCurrentUserId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Order not found"));
         return OrderMapper.toDetail(order);
+    }
+
+    @Transactional
+    public void expireUnpaidOrder(Long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Order not found"));
+        if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
+            return;
+        }
+        cancelOrder(order, "Hết hạn thanh toán (" + paymentProperties.getExpiryMinutes() + " phút)", "system");
     }
 
     @Transactional
