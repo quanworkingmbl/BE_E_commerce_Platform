@@ -1,5 +1,6 @@
 package com.ecommerce.module.order.service;
 
+import com.ecommerce.module.notification.service.NotificationService;
 import com.ecommerce.config.PaymentProperties;
 import com.ecommerce.common.dto.PageResponse;
 import com.ecommerce.common.exception.BusinessException;
@@ -55,6 +56,7 @@ public class OrderService {
     private final InventoryService inventoryService;
     private final PromotionService promotionService;
     private final PaymentProperties paymentProperties;
+    private final NotificationService notificationService;
 
     @Transactional
     public OrderDetailResponse checkout(CheckoutRequest request) {
@@ -223,9 +225,13 @@ public class OrderService {
         if (newStatus == OrderStatus.CANCELLED && order.getStatus() != OrderStatus.CANCELLED) {
             releaseOrderStock(order, "Release on cancel " + order.getOrderNumber());
         }
+        OrderStatus previousStatus = order.getStatus();
         order.setStatus(newStatus);
         if (newStatus == OrderStatus.CANCELLED) {
             order.setPaymentStatus(PaymentStatus.UNPAID);
+        }
+        if (newStatus == OrderStatus.SHIPPING && previousStatus != OrderStatus.SHIPPING) {
+            notificationService.notifyOrderShipped(order);
         }
         order.getStatusHistory().add(OrderStatusHistory.builder()
                 .order(order)

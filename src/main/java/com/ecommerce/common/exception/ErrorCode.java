@@ -19,6 +19,11 @@ public enum ErrorCode {
     INVALID_COUPON("INVALID_COUPON", HttpStatus.BAD_REQUEST, "Invalid coupon"),
     INVALID_ORDER_STATUS("INVALID_ORDER_STATUS", HttpStatus.BAD_REQUEST, "Invalid order status transition"),
     ORDER_NOT_CANCELLABLE("ORDER_NOT_CANCELLABLE", HttpStatus.BAD_REQUEST, "Order cannot be cancelled"),
+    REVIEW_NOT_ALLOWED("REVIEW_NOT_ALLOWED", HttpStatus.BAD_REQUEST, "Review not allowed"),
+    REVIEW_ALREADY_EXISTS("REVIEW_ALREADY_EXISTS", HttpStatus.CONFLICT, "Review already exists"),
+    RETURN_NOT_ELIGIBLE("RETURN_NOT_ELIGIBLE", HttpStatus.BAD_REQUEST, "Return not eligible"),
+    INVALID_RETURN_STATUS("INVALID_RETURN_STATUS", HttpStatus.BAD_REQUEST, "Invalid return status transition"),
+    NOTIFICATION_NOT_FOUND("NOTIFICATION_NOT_FOUND", HttpStatus.NOT_FOUND, "Notification not found"),
     INTERNAL_ERROR("INTERNAL_ERROR", HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");
 
     private final String code;

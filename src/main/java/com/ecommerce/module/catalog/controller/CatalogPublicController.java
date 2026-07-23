@@ -6,6 +6,8 @@ import com.ecommerce.module.catalog.dto.*;
 import com.ecommerce.module.catalog.service.BrandService;
 import com.ecommerce.module.catalog.service.CategoryService;
 import com.ecommerce.module.catalog.service.ProductService;
+import com.ecommerce.module.review.dto.ProductReviewsResponse;
+import com.ecommerce.module.review.service.ReviewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,7 @@ public class CatalogPublicController {
     private final ProductService productService;
     private final CategoryService categoryService;
     private final BrandService brandService;
+    private final ReviewService reviewService;
 
     @GetMapping("/products")
     @Operation(summary = "List active products")
@@ -56,6 +59,17 @@ public class CatalogPublicController {
     @Operation(summary = "Active brands")
     public ApiResponse<List<BrandResponse>> getBrands() {
         return ApiResponse.ok(brandService.listAllActive());
+    }
+
+    @GetMapping("/product-reviews/{productId}")
+    @Operation(summary = "Approved product reviews")
+    public ApiResponse<ProductReviewsResponse> getProductReviews(
+            @PathVariable Long productId,
+            @RequestParam(required = false) Integer rating,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ApiResponse.ok(reviewService.getProductReviews(
+                productId, rating, PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))));
     }
 
     private Sort parseSort(String sort) {
