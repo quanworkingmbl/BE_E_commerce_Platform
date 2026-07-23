@@ -9,10 +9,16 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+  cache:
+    type: redis
 
 app:
   cors:
-    allowed-origins: http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://localhost}
 
 management:
   endpoints:
@@ -24,6 +30,8 @@ management:
       show-details: never
   health:
     db:
+      enabled: true
+    redis:
       enabled: true
 
 logging:

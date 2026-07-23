@@ -1,0 +1,18 @@
+spring:
+  cache:
+    type: simple
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+app:
+  jwt:
+    secret: test-secret-key-for-integration-tests-min-256-bits-long
+  cors:
+    allowed-origins: http://localhost
+
+logging:
+  level:
+    com.ecommerce: INFO

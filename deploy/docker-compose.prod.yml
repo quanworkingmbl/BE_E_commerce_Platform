@@ -1,41 +1,22 @@
-# Phase 7 — Production overrides (skeleton)
-# Usage (later):
-#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
-#
-# Phase 1.5: DO NOT use this file for local dev — use docker-compose.yml only.
+# Production overrides — use with docker-compose.yml
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 
 services:
-  # --- Phase 7: Redis cache ---
-  # redis:
-  #   image: redis:7-alpine
-  #   restart: always
-  #   volumes:
-  #     - redisdata:/data
-  #   healthcheck:
-  #     test: ["CMD", "redis-cli", "ping"]
-  #     interval: 10s
-  #     timeout: 3s
-  #     retries: 5
-
-  # --- Phase 7: FE static via nginx ---
-  # frontend:
-  #   build:
-  #     context: ../FE_E_commerce_Platform
-  #     dockerfile: Dockerfile
-  #   ports:
-  #     - "80:80"
-  #   depends_on:
-  #     backend:
-  #       condition: service_healthy
-
   backend:
     environment:
       SPRING_PROFILES_ACTIVE: prod
-    # deploy:
-    #   resources:
-    #     limits:
-    #       memory: 1G
-    #       cpus: "1.0"
 
-# volumes:
-#   redisdata:
+  frontend:
+    build:
+      context: ../../FE_E_commerce_Platform
+      dockerfile: Dockerfile
+    container_name: ecommerce-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  redisdata:
